@@ -1,0 +1,157 @@
+{
+  "name": "Lead Scoring",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "185e35b8-cf37-4b66-8330-efe9f3e7fc50",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/data/MOCK_DATA.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a2b6a816-93b0-4834-84b3-812cefc5cfa1",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c1273ba8-9411-4599-8ed3-ce2c7870ea2c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lead Scoring Logic\nfor (const item of $input.all()) {\n  const data = item.json;\n  let score = 0;\n\n  // 1. Job Title Score (max 25)\n  const title = (data.job_title || '').toLowerCase();\n  if (title.includes('ceo') || title.includes('cto') || title.includes('vp')) {\n    score += 25;\n  } else if (title.includes('director') || title.includes('manager')) {\n    score += 18;\n  } else if (title.includes('rep') || title.includes('coordinator')) {\n    score += 10;\n  } else if (title.includes('intern') || title.includes('student')) {\n    score += 3;\n  }\n\n  // 2. Company Size Score (max 25)\n  const size = parseInt(data.company_size) || 0;\n  if (size > 1000) {\n    score += 25;\n  } else if (size >= 200) {\n    score += 18;\n  } else if (size >= 50) {\n    score += 10;\n  } else {\n    score += 5;\n  }\n\n  // 3. Industry Score (max 15)\n  const industry = (data.industry || '').toLowerCase();\n  if (industry.includes('technology') || industry.includes('finance')) {\n    score += 15;\n  } else {\n    score += 8;\n  }\n\n  // 4. Engagement Score (max 35)\n  const emailOpens = parseInt(data.email_opens) || 0;\n  const websiteVisits = parseInt(data.website_visits) || 0;\n  const formSubmissions = parseInt(data.form_submissions) || 0;\n  const engagementRaw = emailOpens + websiteVisits + (formSubmissions * 3);\n  const engagementScore = Math.min(35, Math.round(engagementRaw / 5));\n  score += engagementScore;\n\n  // Add the final score to the item\n  item.json.lead_score = score;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "309ffdbf-209c-4e57-8caa-a3b831e6bbb3",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $json.email }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "idProperty",
+              "value": "email"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"properties\": {\n    \"email\": \"{{ $json.email }}\",\n    \"firstname\": \"{{ $json.first_name }}\",\n    \"lastname\": \"{{ $json.last_name }}\",\n    \"company\": \"{{ $json.company }}\",\n    \"jobtitle\": \"{{ $json.job_title }}\",\n    \"lead_score\": \"{{ $json.lead_score }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "fa925281-2c13-4aaa-8bd4-74ac0a46cf38",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2PgLL7CfpduX0Syo",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "72c5dd23-a131-45de-825c-f61f3634f3df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "24a7ef8c9116942d921dcb49084923853c3184ef01f149e57b99ec8bcd16ef8e"
+  },
+  "nodeGroups": [],
+  "id": "NFPLxfoclzVgTG8A",
+  "tags": []
+}

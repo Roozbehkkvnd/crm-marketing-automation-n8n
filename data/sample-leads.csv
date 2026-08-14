@@ -1,0 +1,11 @@
+lead_id,first_name,last_name,email,company,job_title,industry,company_size,email_opens,website_visits,form_submissions
+1,Stormie,Eakins,seakins0@eventbrite.com,Voonder,CTO,Manufacturing,3411,39,26,9
+2,Jonas,Whitfield,jwhitfield1@example.com,Bridgewell,Sales Manager,Finance,850,12,18,2
+3,Priya,Nandakumar,pnandakumar2@example.com,Clearway,Marketing Coordinator,Retail,120,5,9,1
+4,Marcus,Delgado,mdelgado3@example.com,Northfield Group,VP Sales,Technology,4200,45,52,6
+5,Lena,Fischer,lfischer4@example.com,,Intern,,,0,3,0
+6,Tobias,Ng,tng5@example.com,Harborlight,Director of Marketing,Healthcare,610,20,15,3
+7,Amara,Osei,aosei6@example.com,Cedar & Vine,Sales Rep,Retail,75,8,11,1
+8,Deepak,Malhotra,dmalhotra7@example.com,Solstice Analytics,CEO,Technology,2100,60,70,10
+9,Freya,Solberg,fsolberg8@example.com,,Student,Education,,0,2,0
+10,Callum,Reid,creid9@example.com,Anchorpoint,Marketing Manager,Finance,340,15,22,4
